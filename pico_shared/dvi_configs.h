@@ -93,8 +93,8 @@ namespace {
     //	GP4/GP5 → DVI D0+/D0-
     //	GP6/GP7 → DVI CLK+/CLK-
     constexpr dvi::Config dviConfig_RP2040Zero = {
-        .pinTMDS = {0, 2, 4}, // GP0/1 = D2+/-, GP2/3 = D1+/-, GP4/5 = D0+/-
-        .pinClock = 6,        // GP6/7 = CLK+/-
+        .pinTMDS = {4, 2, 0}, // GP4/5 = TX0+/-, GP2/3 = TX1+/-, GP0/1 = TX2+/-
+        .pinClock = 6,        // GP6/7 = TXC+/-
         .invert = false,
     };
 }
