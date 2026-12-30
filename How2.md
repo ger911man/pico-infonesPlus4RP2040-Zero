@@ -1,39 +1,81 @@
-## Official standalone pico-sdk alongside your repo is required to compile the FW:
-2 install - open terminal(root of proj)
-cd ..
-git clone --recurse-submodules https://github.com/raspberrypi/pico-sdk.git
+# Pico-InfoNES+ on Waveshare RP2040-Zero (`HW_CONFIG=99`) + BlueRetro Wireless NES
 
-## Installing pico-sdk:
-Open Settings (Ctrl+Alt+S) → Build, Execution, Deployment → CMake
-CMake options: -DPICO_SDK_PATH=E:\PROGRAME\arduino_src\clion2025srcs\pico-sdk
-Environment field:
-• Name: PICO_SDK_PATH
-• Value: E:\PROGRAME\arduino_src\clion2025srcs\pico-sdk
+Complete hardware wiring and firmware build guide for running **pico-infonesPlus** on a **Waveshare RP2040-Zero** with DVI-to-HDMI video/audio output, microSD storage, and a 2-player wireless **ESP32 BlueRetro** NES adapter.
 
-## Point PICO_TOOLCHAIN_PATH to the ARM GCC compiler already installed inside your PlatformIO folder:
-    dir $env:USERPROFILE\.platformio\packages\toolchain-gccarmnoneeabi
+---
 
+## 1. Complete GPIO Pinout Table
 
-## Install Newer arm-none-eabi-gcc (GCC 12/13) via PlatformIO
+### Video — Adafruit DVI Breakout Board (HDMI)
+| RP2040-Zero Pin | Signal | DVI Breakout Pin | Notes |
+| :--- | :--- | :--- | :--- |
+| **`GP0`** | TMDS Clock `-` | `CK-` | Differential pair |
+| **`GP1`** | TMDS Clock `+` | `CK+` | Differential pair |
+| **`GP2`** | TMDS Data 0 `-` | `D0-` | Differential pair |
+| **`GP3`** | TMDS Data 0 `+` | `D0+` | Differential pair |
+| **`GP4`** | TMDS Data 1 `-` | `D1-` | Differential pair |
+| **`GP5`** | TMDS Data 1 `+` | `D1+` | Differential pair |
+| **`GP6`** | TMDS Data 2 `-` | `D2-` | Differential pair |
+| **`GP7`** | TMDS Data 2 `+` | `D2+` | Differential pair |
+| **`5V`** | HDMI 5V Power | `5V` | Required for active HDMI displays/adapters |
+| **`GND`** | Ground | `GND` | Direct ground return |
 
-Proj terminal: pio pkg install -g -t "platformio/toolchain-gccarmnoneeabi@^1.120301.0"
+---
 
-## Do not forget to Settings → Build, Execution → Deployment → CMake → change Build type from Debug to Release. Otherwise you'll see 22 columns with thin lines of different colors - mostly green & gray 
+### Storage — MicroSD Card Module (`spi1`)
+| RP2040-Zero Pin | Signal | MicroSD Pin | Notes |
+| :--- | :--- | :--- | :--- |
+| **`GP8`** | `SPI1_RX` | `MISO` (`DO`) | |
+| **`GP9`** | `SPI1_CSn` | `CS` | Chip Select |
+| **`GP10`** | `SPI1_SCK` | `SCK` (`CLK`) | |
+| **`GP11`** | `SPI1_TX` | `MOSI` (`DI`) | |
+| **`3V3`** | 3.3 V Power | `VCC` | Use 3.3 V logic only |
+| **`GND`** | Ground | `GND` | |
 
-Exampleof
+---
 
-Cmake options:  
+### Controllers — ESP32-WROOM-32 Running `BlueRetro_hw1_nes.bin`
+Matches the official [BlueRetro FC / NES Core Pinout](https://github.com).
 
-    -DHW_CONFIG=99 -DPICO_BOARD=waveshare_rp2040_zero -DPICO_SDK_PATH=E:/PROGRAME/arduino_src/clion2025srcs/pico-sdk -DPICO_TOOLCHAIN_PATH=C:/Users/Professional/.platformio/packages/toolchain-gccarmnoneeabi
+#### Player 1 (`NES_PIO = pio0`)
+| RP2040-Zero Pin | Signal | ESP32-WROOM-32 GPIO | BlueRetro Signal |
+| :--- | :--- | :--- | :--- |
+| **`GP12`** | `NES_CLK` | **`GPIO 5`** | `P1_CUP` (Player 1 Clock) |
+| **`GP13`** | `NES_LAT` | **`GPIO 32`** | `OUT0` (Shared Latch) |
+| **`GP14`** | `NES_DATA` | **`GPIO 19`** | `P1_D0` (Player 1 Data) |
 
-Environment:git add .
+#### Player 2 (`NES_PIO_1 = pio1`)
+| RP2040-Zero Pin | Signal | ESP32-WROOM-32 GPIO | BlueRetro Signal |
+| :--- | :--- | :--- | :--- |
+| **`GP15`** | `NES_CLK_1` | **`GPIO 18`** | `P2_CUP` (Player 2 Clock) |
+| **`GP26`** | `NES_LAT_1` | **`GPIO 32`** | `OUT0` (Shared Latch with `GP13`) |
+| **`GP27`** | `NES_DATA_1` | **`GPIO 22`** | `P2_D0` (Player 2 Data) |
 
-    PICO_SDK_PATH=E:\PROGRAME\arduino_src\clion2025srcs\pico-sdk
+#### Shared Power & Ground
+| RP2040-Zero Pin | ESP32-WROOM-32 Pin | Notes |
+| :--- | :--- | :--- |
+| **`5V`** (or `3V3`) | **`VIN` / `5V`** (or `3V3`) | Power ESP32 from 5 V USB rail |
+| **`GND`** | **`GND`** | **Mandatory** common signal ground |
 
+---
 
-## B. Adjusting Horizontal / Vertical Sync Porch Offsets in pico-infonesPlus
+## 2. Firmware Configuration Summary (`HW_CONFIG=99`)
 
-If a TV has no overscan toggle or still shifts the 640×480 DVI raster slightly left/right/up/down, you can shift the DVI timing porches in code:
-• Search CLion (Ctrl+Shift+F) for dvi_timing_640x480p_60hz (in pico_lib/dvi/dvi_timing.c or FrensHelpers.cpp).
-• In dvi_timing_640x480p_60hz, horizontal centering is controlled by h_front_porch and h_back_porch (keep h_front_porch + h_back_porch constant—for example, decreasing h_front_porch by 8 and increasing h_back_porch by 8 shifts the picture left/right without changing pixel clock), and vertical centering is controlled by v_front_porch and v_back_porch.
-• Also check the on-screen pico-infonesPlus Settings / Video menu once you have a controller + SD card connected—pico-infonesPlus includes built-in screen scaling and horizontal/vertical offset options saved per-game or globally!
+1. **`pico_shared/BoardConfigs.cmake` (`HW_CONFIG EQUAL 99`)**:
+    - `DVICONFIG = "dviConfig_RP2040Zero"` (`GP0..GP7`, `252 MHz` system clock, `VREG_VOLTAGE_1_30`)
+    - `SD_SPI = "spi1"` (`MISO=8`, `CS=9`, `SCK=10`, `MOSI=11`)
+    - Player 1 NES: `NES_CLK=12`, `NES_LAT=13`, `NES_DATA=14`, `NES_PIO="pio0"` (uses the 1 free state machine alongside PicoDVI on `pio0`, avoiding `SDCARD_PIO=pio1` contention)
+    - Player 2 NES: `NES_CLK_1=15`, `NES_LAT_1=26`, `NES_DATA_1=27`, `NES_PIO_1="pio1"`
+2. **`pico_shared/CMakeLists.txt`**:
+    - Exposes `NES_PIN_CLK`, `NES_PIN_DATA`, `NES_PIN_LAT`, `NES_PIO` (and `_1` variants) via `target_compile_definitions(pico_shared INTERFACE ...)` so `FrensHelpers.cpp` and `menu.cpp` initialize both NES ports.
+3. **`pico_shared/nespad.cpp`**:
+    - Sets `sm_config_set_clkdiv_int_frac(&c, cpu_khz / 250, 0)` for `12 µs` Latch / `8 µs` Clock pulses compatible with ESP32 BlueRetro GPIO interrupts.
+
+---
+
+## 3. Build & Flash Instructions (CLion / CMake)
+
+1. Select the **`Release`** profile in CLion (`-DHW_CONFIG=99`).
+2. After any change to `BoardConfigs.cmake`, run **Tools → CMake → Reload CMake Project** so cached `NES_*` variables refresh in `CMakeCache.txt`.
+3. Build **`piconesPlus`** (`cmake-build-release/piconesPlus.uf2`).
+4. Hold **`BOOT`** on the RP2040-Zero while plugging in USB-C (or tap **`RESET`** while holding **`BOOT`**), then copy **`piconesPlus.uf2`** to the **`RPI-RP2`** mass-storage drive.

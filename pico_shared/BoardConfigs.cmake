@@ -1127,9 +1127,9 @@ elseif ( HW_CONFIG EQUAL 99 )
     set(NES_LAT "13" CACHE STRING "Select the Latch GPIO pin for NES controller")
     set(NES_DATA "14" CACHE STRING "Select the Data GPIO pin for NES controller")
     set(NES_PIO "pio0" CACHE STRING "Select the PIO for NES controller")
-    set(NES_CLK_1 "-1" CACHE STRING "Select the Clock GPIO pin for second NES controller")
-    set(NES_LAT_1 "-1" CACHE STRING "Select the Latch GPIO pin for second NES controller")
-    set(NES_DATA_1 "-1" CACHE STRING "Select the Data GPIO pin for second NES controller")
+    set(NES_CLK_1 "15" CACHE STRING "Select the Clock GPIO pin for second NES controller")
+    set(NES_LAT_1 "26" CACHE STRING "Select the Latch GPIO pin for second NES controller")
+    set(NES_DATA_1 "27" CACHE STRING "Select the Data GPIO pin for second NES controller")
     set(NES_PIO_1 "pio1" CACHE STRING "Select the PIO for second NES controller")
 
     # Disable unused Wii I2C, UART, and PIO USB
