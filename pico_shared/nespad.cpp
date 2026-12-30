@@ -143,7 +143,7 @@ bool nespad_begin(uint8_t padnum, uint32_t cpu_khz, uint8_t clkPin, uint8_t data
                                (1u << clkPin) | (1u << latPin),
                                (1u << clkPin) | (1u << dataPin) | (1u << latPin));
   sm_config_set_in_shift(&c, true, true, NESPAD_READ_BITS);
-  sm_config_set_clkdiv_int_frac(&c, cpu_khz / 1000, 0);
+  sm_config_set_clkdiv_int_frac(&c, cpu_khz / 250, 0);
 
   pio_set_irq0_source_enabled(pio[padnum], (pio_interrupt_source)(pis_interrupt0 + sm[padnum]), false);
   pio_sm_clear_fifos(pio[padnum], sm[padnum]);

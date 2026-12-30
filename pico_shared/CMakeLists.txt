@@ -82,7 +82,15 @@ endif()
 # LCD back-end (drivers/pico_lcd) behind the same hstx.h API; frens_display.h derives HSTX and
 # FRENS_HDMI from it.
 target_compile_definitions(pico_shared INTERFACE
- FRENS_LCD=$<BOOL:${FRENS_LCD}>
+        FRENS_LCD=$<BOOL:${FRENS_LCD}>
+        NES_PIN_CLK=${NES_CLK}
+        NES_PIN_DATA=${NES_DATA}
+        NES_PIN_LAT=${NES_LAT}
+        NES_PIO=${NES_PIO}
+        NES_PIN_CLK_1=${NES_CLK_1}
+        NES_PIN_DATA_1=${NES_DATA_1}
+        NES_PIN_LAT_1=${NES_LAT_1}
+        NES_PIO_1=${NES_PIO_1}
 )
 if (FRENS_LCD)
     target_compile_definitions(pico_shared INTERFACE
